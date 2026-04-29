@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yeast-to-Sourdough Converter</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #faf6f1; color: #3d2c1e; min-height: 100vh; padding: 20px; }
+.container { max-width: 800px; margin: 0 auto; }
+h1 { text-align: center; font-size: 1.8rem; margin-bottom: 6px; color: #6b3a1f; }
+.subtitle { text-align: center; color: #8a6d5a; margin-bottom: 24px; font-size: 0.9rem; }
+.card { background: #fff; border: 1px solid #e8ddd4; border-radius: 12px; padding: 20px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(107,58,31,0.06); }
+.card h2 { font-size: 1.1rem; color: #6b3a1f; margin-bottom: 14px; border-bottom: 2px solid #f0e6dc; padding-bottom: 8px; }
+.row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.field { flex: 1; min-width: 140px; }
+.field label { display: block; font-size: 0.75rem; color: #8a6d5a; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; }
+.field input, .field select { width: 100%; padding: 10px 12px; background: #faf6f1; border: 1px solid #e8ddd4; border-radius: 8px; color: #3d2c1e; font-size: 0.95rem; transition: border-color 0.2s; }
+.field input:focus, .field select:focus { outline: none; border-color: #c47d3e; }
+.helper { font-size: 0.75rem; color: #a88b74; margin-top: 3px; }
+.result-box { background: #f7f0e8; border: 2px solid #c47d3e; border-radius: 12px; padding: 20px; margin-top: 16px; }
+.result-box h3 { color: #6b3a1f; margin-bottom: 12px; font-size: 1rem; }
+.result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.result-item { background: #fff; border-radius: 8px; padding: 12px; border: 1px solid #e8ddd4; }
+.result-item .label { font-size: 0.7rem; text-transform: uppercase; color: #8a6d5a; letter-spacing: 0.5px; margin-bottom: 4px; }
+.result-item .value { font-size: 1.3rem; font-weight: 700; color: #6b3a1f; }
+.result-item .unit { font-size: 0.8rem; color: #a88b74; }
+.result-item.highlight { border-color: #c47d3e; background: #fdf8f3; }
+.adjusted-recipe { margin-top: 16px; }
+.adjusted-recipe table { width: 100%; border-collapse: collapse; }
+.adjusted-recipe th { text-align: left; padding: 8px 12px; background: #6b3a1f; color: #fff; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; }
+.adjusted-recipe th:first-child { border-radius: 8px 0 0 0; }
+.adjusted-recipe th:last-child { border-radius: 0 8px 0 0; }
+.adjusted-recipe td { padding: 8px 12px; border-bottom: 1px solid #f0e6dc; font-size: 0.9rem; }
+.adjusted-recipe tr:last-child td { border-bottom: none; }
+.adjusted-recipe .change { color: #c47d3e; font-size: 0.8rem; }
+.info-box { background: #fdf8f3; border-left: 3px solid #c47d3e; padding: 12px 16px; margin-top: 16px; border-radius: 0 8px 8px 0; font-size: 0.85rem; color: #6b4f3a; line-height: 1.6; }
+.info-box strong { color: #3d2c1e; }
+.no-result { text-align: center; color: #a88b74; padding: 30px; font-style: italic; }
+.warning { background: #fff3e0; border: 1px solid #ffb74d; border-radius: 8px; padding: 10px 14px; margin-top: 12px; font-size: 0.82rem; color: #e65100; }
+@media (max-width: 600px) { .row { flex-direction: column; } .field { min-width: 100%; } .result-grid { grid-template-columns: 1fr; } body { padding: 12px; } h1 { font-size: 1.4rem; } }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Yeast \u2192 Sourdough Converter</h1>
+  <p class="subtitle">Convert any yeast bread recipe to use sourdough starter instead</p>
+
+  <div class="card">
+    <h2>Your Original Recipe</h2>
+    <div class="row">
+      <div class="field">
+        <label>Total Flour (g)</label>
+        <input type="number" id="flour" placeholder="500" oninput="calc()">
+        <p class="helper">All flour in the recipe combined</p>
+      </div>
+      <div class="field">
+        <label>Total Water/Liquid (g)</label>
+        <input type="number" id="water" placeholder="325" oninput="calc()">
+        <p class="helper">All water, milk, or liquid</p>
+      </div>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label>Yeast Amount</label>
+        <input type="number" id="yeast" placeholder="7" step="0.1" oninput="calc()">
+      </div>
+      <div class="field">
+        <label>Yeast Type</label>
+        <select id="yeast-type" onchange="calc()">
+          <option value="instant">Instant / Bread Machine</option>
+          <option value="active">Active Dry</option>
+          <option value="fresh">Fresh / Cake</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Unit</label>
+        <select id="yeast-unit" onchange="calc()">
+          <option value="g">grams</option>
+          <option value="tsp">teaspoons</option>
+          <option value="packet">packets (7g)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Your Starter</h2>
+    <div class="row">
+      <div class="field">
+        <label>Starter Hydration %</label>
+        <input type="number" id="starter-hydration" value="100" placeholder="100" oninput="calc()">
+        <p class="helper">100% = equal parts flour & water by weight</p>
+      </div>
+      <div class="field">
+        <label>Starter % of Total Flour</label>
+        <input type="number" id="starter-pct" value="20" placeholder="20" min="5" max="50" oninput="calc()">
+        <p class="helper">15-25% typical. More = faster rise, less sour</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Converted Recipe</h2>
+    <div id="results"><p class="no-result">Enter your recipe above to see the conversion</p></div>
+  </div>
+
+  <div class="card">
+    <h2>How It Works</h2>
+    <div class="info-box">
+      <strong>The Basic Idea:</strong> Sourdough starter is just flour + water + wild yeast. When you add starter to a recipe, you're adding both flour and water \u2014 so you subtract that from what the recipe originally calls for.<br><br>
+      <strong>Step 1:</strong> Decide how much starter to use (as a % of total flour weight). 20% is a good starting point.<br><br>
+      <strong>Step 2:</strong> Calculate the flour and water inside that starter based on its hydration level. At 100% hydration, starter is 50% flour and 50% water by weight.<br><br>
+      <strong>Step 3:</strong> Subtract the starter's flour from the recipe's flour, and the starter's water from the recipe's water.<br><br>
+      <strong>Timing:</strong> Sourdough is slower than commercial yeast. Expect 4-8 hours for bulk fermentation (vs 1-2 hrs with yeast), or do an overnight cold retard in the fridge for best flavour.
+    </div>
+  </div>
+</div>
+
+<script>
+function calc() {
+  const flour = parseFloat(document.getElementById('flour').value) || 0;
+  const water = parseFloat(document.getElementById('water').value) || 0;
+  const yeastVal = parseFloat(document.getElementById('yeast').value) || 0;
+  const yeastType = document.getElementById('yeast-type').value;
+  const yeastUnit = document.getElementById('yeast-unit').value;
+  const starterHydration = parseFloat(document.getElementById('starter-hydration').value) || 100;
+  const starterPct = parseFloat(document.getElementById('starter-pct').value) || 20;
+
+  const results = document.getElementById('results');
+  if (!flour || !water) {
+    results.innerHTML = '<p class="no-result">Enter your recipe above to see the conversion</p>';
+    return;
+  }
+
+  let yeastG = yeastVal;
+  if (yeastUnit === 'tsp') yeastG = yeastVal * 3.1;
+  if (yeastUnit === 'packet') yeastG = yeastVal * 7;
+  if (yeastType === 'fresh') yeastG = yeastG / 3;
+
+  const starterWeight = flour * (starterPct / 100);
+  const flourInStarter = starterWeight / (1 + starterHydration / 100);
+  const waterInStarter = starterWeight - flourInStarter;
+
+  const adjustedFlour = flour - flourInStarter;
+  const adjustedWater = water - waterInStarter;
+  const originalHydration = (water / flour) * 100;
+
+  let warning = '';
+  if (adjustedWater < 0) warning = 'Warning: The starter adds more water than your recipe calls for. Try reducing the starter percentage or using a stiffer (lower hydration) starter.';
+  if (adjustedFlour < 0) warning = 'Warning: The starter adds more flour than your recipe calls for. Try reducing the starter percentage.';
+
+  let html = `<div class="result-box">
+    <h3>Add This Starter</h3>
+    <div class="result-grid">
+      <div class="result-item highlight">
+        <div class="label">Sourdough Starter</div>
+        <div class="value">${starterWeight.toFixed(0)}<span class="unit"> g</span></div>
+        <div class="helper">at ${starterHydration}% hydration, active & bubbly</div>
+      </div>
+      <div class="result-item">
+        <div class="label">Contains</div>
+        <div class="value">${flourInStarter.toFixed(0)}g flour + ${waterInStarter.toFixed(0)}g water</div>
+      </div>
+    </div>
+  </div>
+  <div class="adjusted-recipe">
+    <h3 style="color:#6b3a1f; margin: 16px 0 10px;">Adjusted Ingredient List</h3>
+    <table>
+      <thead><tr><th>Ingredient</th><th>Original</th><th>Adjusted</th><th>Change</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Flour</strong></td><td>${flour.toFixed(0)} g</td><td>${adjustedFlour.toFixed(0)} g</td><td class="change">\u2212${flourInStarter.toFixed(0)} g</td></tr>
+        <tr><td><strong>Water/Liquid</strong></td><td>${water.toFixed(0)} g</td><td>${adjustedWater.toFixed(0)} g</td><td class="change">\u2212${waterInStarter.toFixed(0)} g</td></tr>
+        <tr><td><strong>Yeast</strong></td><td>${yeastG.toFixed(1)} g</td><td>0 g</td><td class="change">removed</td></tr>
+        <tr><td><strong>Starter</strong></td><td>\u2014</td><td>${starterWeight.toFixed(0)} g</td><td class="change">+new</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="result-grid" style="margin-top:16px;">
+    <div class="result-item">
+      <div class="label">Recipe Hydration</div>
+      <div class="value">${originalHydration.toFixed(1)}<span class="unit">%</span></div>
+      <div class="helper">unchanged after conversion</div>
+    </div>
+    <div class="result-item">
+      <div class="label">Est. Bulk Ferment</div>
+      <div class="value">${starterPct >= 25 ? '4-6' : starterPct >= 15 ? '6-8' : '8-12'}<span class="unit"> hrs</span></div>
+      <div class="helper">at ~24\u00b0C / 75\u00b0F room temp</div>
+    </div>
+  </div>`;
+
+  if (warning) html += `<div class="warning">${warning}</div>`;
+  html += `<div class="info-box" style="margin-top:16px;"><strong>Tips:</strong> Keep all other ingredients (salt, sugar, butter, eggs) the same. Start with a shorter bulk ferment and watch for ~50% rise. For more sour flavour, use less starter (10-15%) and do an overnight cold ferment in the fridge.</div>`;
+  results.innerHTML = html;
+}
+</script>
+</body>
+          </html>
